@@ -33,7 +33,7 @@ async function ask(question: string, signal: AbortSignal, onStage: (stage: Stage
     body: JSON.stringify({ question }),
     signal,
   });
-  // The Vercel firewall answers with its own page, not this API's JSON.
+  // The Vercel firewall answers with its own body, not this API's response shape.
   if (response.status === 429) return failure("rate_limited", "Too many requests. Wait a minute and try again.");
   if (!response.headers.get("content-type")?.includes("ndjson") || !response.body) {
     return (await response.json()) as QueryResponse;

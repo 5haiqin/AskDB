@@ -84,7 +84,7 @@ Per-question SQL and timings are in [`eval/results.json`](eval/results.json).
 - **The model service is a dependency.** Overloads and slow responses happened during testing. Requests are retried, but latency has a long tail.
 - **The parser is not PostgreSQL's own.** A pure JavaScript parser builds and deploys everywhere, at the cost of rejecting some valid SQL, for example `E'...'` strings. It fails closed, and layers 2 and 3 do not depend on it.
 - **System catalogs are protected by layer 1 only.** PostgreSQL lets every role read most catalog metadata, so the database role does not add a second barrier there.
-- **Rate limits and caches are per server instance.** On serverless hosting they are a courtesy limit, not a guarantee.
+- **The app's rate limits and caches are per server instance.** On serverless hosting they are a courtesy limit, not a guarantee. The live demo adds a Vercel Firewall rule (40 requests a minute per IP on `/api/query`), but the 10 model calls a minute limit remains per instance.
 - **Results stop at 100 rows,** which suits charts and summaries, not data extraction.
 - **The data is synthetic,** and churn is a current flag rather than a dated event.
 
