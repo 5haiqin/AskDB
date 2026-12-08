@@ -11,8 +11,8 @@ const REPOSITORY = "https://github.com/5haiqin/AskDB";
 const HISTORY_KEY = "askdb-history";
 const HISTORY_SIZE = 6;
 
-const networkError = (message: string): QueryResponse => ({
-  status: "error",
+const failure = (status: "error" | "rate_limited", message: string): QueryResponse => ({
+  status,
   message,
   meta: {
     latencyMs: 0,
@@ -33,6 +33,8 @@ async function ask(question: string, signal: AbortSignal, onStage: (stage: Stage
     body: JSON.stringify({ question }),
     signal,
   });
+  // The Vercel firewall answers with its own page, not this API's JSON.
+  if (response.status === 429) return failure("rate_limited", "Too many requests. Wait a minute and try again.");
   if (!response.headers.get("content-type")?.includes("ndjson") || !response.body) {
     return (await response.json()) as QueryResponse;
   }
@@ -112,7 +114,7 @@ export default function Workspace() {
       result = await ask(text, controller.signal, setStage);
     } catch {
       if (controller.signal.aborted) return;
-      result = networkError("The server could not be reached. Check your connection and try again.");
+      result = failure("error", "The server could not be reached. Check your connection and try again.");
     }
     if (controller.signal.aborted) return;
     setResponse(result);
