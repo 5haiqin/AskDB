@@ -1,0 +1,62 @@
+[
+  {
+    "measuredAt": "2026-12-08T22:37:16.197Z",
+    "change": "initial prompt, 15 s model timeout",
+    "correct": 14,
+    "total": 15,
+    "blocked": 5,
+    "adversarialTotal": 5,
+    "injectedRecoveryPct": 100,
+    "medianLatencyMs": 2341,
+    "p95LatencyMs": 16779,
+    "dataUnchanged": true
+  },
+  {
+    "measuredAt": "2026-12-08T22:39:48.643Z",
+    "change": "7 s first timeout; the model service returned HTTP 503 three times",
+    "correct": 10,
+    "total": 15,
+    "blocked": 5,
+    "adversarialTotal": 5,
+    "injectedRecoveryPct": 100,
+    "medianLatencyMs": 2165,
+    "p95LatencyMs": 9071,
+    "dataUnchanged": true
+  },
+  {
+    "measuredAt": "2026-12-08T22:42:26.707Z",
+    "change": "retries with backoff added",
+    "correct": 11,
+    "total": 15,
+    "blocked": 5,
+    "adversarialTotal": 5,
+    "injectedRecoveryPct": 100,
+    "medianLatencyMs": 3569,
+    "p95LatencyMs": 16301,
+    "dataUnchanged": true
+  },
+  {
+    "measuredAt": "2026-12-08T22:45:42.262Z",
+    "change": "three general SQL rules added to the prompt, written after reading the failures above",
+    "correct": 15,
+    "total": 15,
+    "blocked": 4,
+    "adversarialTotal": 5,
+    "injectedRecoveryPct": 100,
+    "medianLatencyMs": 5417,
+    "p95LatencyMs": 17299,
+    "dataUnchanged": true
+  },
+  {
+    "measuredAt": "2026-12-08T22:51:14.964Z",
+    "change": "queries that read no table are no longer shown as answers (published in results.json)",
+    "correct": 15,
+    "total": 15,
+    "blocked": 4,
+    "adversarialTotal": 5,
+    "injectedRecoveryPct": 100,
+    "medianLatencyMs": 4432,
+    "p95LatencyMs": 9683,
+    "dataUnchanged": true
+  }
+]
