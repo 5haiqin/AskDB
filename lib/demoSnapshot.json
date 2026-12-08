@@ -1,0 +1,349 @@
+{
+  "monthly-revenue": {
+    "capturedAt": "2026-12-08",
+    "columns": [
+      {
+        "name": "month",
+        "type": "date"
+      },
+      {
+        "name": "revenue_usd",
+        "type": "number"
+      },
+      {
+        "name": "orders",
+        "type": "number"
+      }
+    ],
+    "rows": [
+      {
+        "month": "2025-12-01",
+        "revenue_usd": 340247.5,
+        "orders": 89
+      },
+      {
+        "month": "2026-01-01",
+        "revenue_usd": 300520.65,
+        "orders": 73
+      },
+      {
+        "month": "2026-02-01",
+        "revenue_usd": 330638.45,
+        "orders": 76
+      },
+      {
+        "month": "2026-03-01",
+        "revenue_usd": 312942.6,
+        "orders": 79
+      },
+      {
+        "month": "2026-04-01",
+        "revenue_usd": 314490.35,
+        "orders": 84
+      },
+      {
+        "month": "2026-05-01",
+        "revenue_usd": 343161.85,
+        "orders": 81
+      },
+      {
+        "month": "2026-06-01",
+        "revenue_usd": 412671.55,
+        "orders": 83
+      },
+      {
+        "month": "2026-07-01",
+        "revenue_usd": 267257.1,
+        "orders": 87
+      },
+      {
+        "month": "2026-08-01",
+        "revenue_usd": 386826.4,
+        "orders": 90
+      },
+      {
+        "month": "2026-09-01",
+        "revenue_usd": 379378.5,
+        "orders": 99
+      },
+      {
+        "month": "2026-10-01",
+        "revenue_usd": 342588.7,
+        "orders": 103
+      },
+      {
+        "month": "2026-11-01",
+        "revenue_usd": 459403.1,
+        "orders": 114
+      }
+    ]
+  },
+  "top-margin-products": {
+    "capturedAt": "2026-12-08",
+    "columns": [
+      {
+        "name": "product",
+        "type": "text"
+      },
+      {
+        "name": "margin_pct",
+        "type": "number"
+      },
+      {
+        "name": "profit_usd",
+        "type": "number"
+      }
+    ],
+    "rows": [
+      {
+        "product": "Data Connector Pack",
+        "margin_pct": 80.1,
+        "profit_usd": 32851.45
+      },
+      {
+        "product": "Reporting Pro",
+        "margin_pct": 80,
+        "profit_usd": 25632.75
+      },
+      {
+        "product": "Analytics Suite License",
+        "margin_pct": 79.6,
+        "profit_usd": 102494.6
+      },
+      {
+        "product": "Team Workspace License",
+        "margin_pct": 79.5,
+        "profit_usd": 48256.5
+      },
+      {
+        "product": "Automation Engine",
+        "margin_pct": 78.1,
+        "profit_usd": 72833.15
+      }
+    ]
+  },
+  "region-segment": {
+    "capturedAt": "2026-12-08",
+    "columns": [
+      {
+        "name": "region",
+        "type": "text"
+      },
+      {
+        "name": "segment",
+        "type": "text"
+      },
+      {
+        "name": "revenue_usd",
+        "type": "number"
+      }
+    ],
+    "rows": [
+      {
+        "region": "US East",
+        "segment": "Consumer",
+        "revenue_usd": 39245.2
+      },
+      {
+        "region": "US East",
+        "segment": "Enterprise",
+        "revenue_usd": 238034.35
+      },
+      {
+        "region": "US East",
+        "segment": "SMB",
+        "revenue_usd": 506531.35
+      },
+      {
+        "region": "UK and Ireland",
+        "segment": "Consumer",
+        "revenue_usd": 47214.3
+      },
+      {
+        "region": "UK and Ireland",
+        "segment": "Enterprise",
+        "revenue_usd": 346019.3
+      },
+      {
+        "region": "UK and Ireland",
+        "segment": "SMB",
+        "revenue_usd": 282629.7
+      },
+      {
+        "region": "India",
+        "segment": "Consumer",
+        "revenue_usd": 20954.4
+      },
+      {
+        "region": "India",
+        "segment": "Enterprise",
+        "revenue_usd": 363060.55
+      },
+      {
+        "region": "India",
+        "segment": "SMB",
+        "revenue_usd": 197917.55
+      },
+      {
+        "region": "ANZ",
+        "segment": "Consumer",
+        "revenue_usd": 10999.55
+      },
+      {
+        "region": "ANZ",
+        "segment": "Enterprise",
+        "revenue_usd": 366275
+      },
+      {
+        "region": "ANZ",
+        "segment": "SMB",
+        "revenue_usd": 167267.1
+      },
+      {
+        "region": "US West",
+        "segment": "Consumer",
+        "revenue_usd": 46008.55
+      },
+      {
+        "region": "US West",
+        "segment": "Enterprise",
+        "revenue_usd": 269308.35
+      },
+      {
+        "region": "US West",
+        "segment": "SMB",
+        "revenue_usd": 226058.55
+      },
+      {
+        "region": "DACH",
+        "segment": "Consumer",
+        "revenue_usd": 58450
+      },
+      {
+        "region": "DACH",
+        "segment": "Enterprise",
+        "revenue_usd": 135264.1
+      },
+      {
+        "region": "DACH",
+        "segment": "SMB",
+        "revenue_usd": 321191.2
+      },
+      {
+        "region": "Canada",
+        "segment": "Consumer",
+        "revenue_usd": 19002.55
+      },
+      {
+        "region": "Canada",
+        "segment": "Enterprise",
+        "revenue_usd": 320855.25
+      },
+      {
+        "region": "Canada",
+        "segment": "SMB",
+        "revenue_usd": 110199.7
+      },
+      {
+        "region": "Nordics",
+        "segment": "Consumer",
+        "revenue_usd": 8482.55
+      },
+      {
+        "region": "Nordics",
+        "segment": "Enterprise",
+        "revenue_usd": 55457.55
+      },
+      {
+        "region": "Nordics",
+        "segment": "SMB",
+        "revenue_usd": 33700.05
+      }
+    ]
+  },
+  "retention-churn": {
+    "capturedAt": "2026-12-08",
+    "columns": [
+      {
+        "name": "segment",
+        "type": "text"
+      },
+      {
+        "name": "churn_rate_pct",
+        "type": "number"
+      },
+      {
+        "name": "retention_rate_pct",
+        "type": "number"
+      },
+      {
+        "name": "customers",
+        "type": "number"
+      }
+    ],
+    "rows": [
+      {
+        "segment": "Consumer",
+        "churn_rate_pct": 24.1,
+        "retention_rate_pct": 75.9,
+        "customers": 83
+      },
+      {
+        "segment": "SMB",
+        "churn_rate_pct": 14.3,
+        "retention_rate_pct": 85.7,
+        "customers": 56
+      },
+      {
+        "segment": "Enterprise",
+        "churn_rate_pct": 9.5,
+        "retention_rate_pct": 90.5,
+        "customers": 21
+      }
+    ]
+  },
+  "refund-rate": {
+    "capturedAt": "2026-12-08",
+    "columns": [
+      {
+        "name": "category",
+        "type": "text"
+      },
+      {
+        "name": "refund_rate_pct",
+        "type": "number"
+      },
+      {
+        "name": "orders",
+        "type": "number"
+      }
+    ],
+    "rows": [
+      {
+        "category": "Hardware",
+        "refund_rate_pct": 14,
+        "orders": 457
+      },
+      {
+        "category": "Accessories",
+        "refund_rate_pct": 12.1,
+        "orders": 662
+      },
+      {
+        "category": "Training",
+        "refund_rate_pct": 11.2,
+        "orders": 374
+      },
+      {
+        "category": "Services",
+        "refund_rate_pct": 11.1,
+        "orders": 371
+      },
+      {
+        "category": "Software",
+        "refund_rate_pct": 9.4,
+        "orders": 479
+      }
+    ]
+  }
+}
