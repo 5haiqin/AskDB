@@ -2,7 +2,7 @@
 
 Ask a business question in plain English and get a chart, a table and the SQL behind them, from a live PostgreSQL database.
 
-**Live demo:** https://askdb-neon-two.vercel.app
+**Live demo:** https://askdb-ai.vercel.app
 
 ## The problem
 
