@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, CornerDownLeft, Menu } from "lucide-react";
+import { ArrowUpRight, CornerDownLeft, Menu, Moon, Sun } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Results, Stages } from "@/components/Results";
 import { Sidebar } from "@/components/Sidebar";
@@ -56,16 +56,35 @@ async function ask(question: string, signal: AbortSignal, onStage: (stage: Stage
   }
 }
 
+function toggleTheme() {
+  const dark = document.documentElement.classList.toggle("dark");
+  try {
+    localStorage.setItem("askdb-theme", dark ? "dark" : "light");
+  } catch {
+    // Storage can be blocked; the theme still applies to this visit.
+  }
+}
+
+function LogoMark() {
+  return (
+    <svg viewBox="0 0 32 32" className="size-[22px] shrink-0" aria-hidden>
+      <rect width="32" height="32" rx="8" className="fill-ink" />
+      <path d="M9 22V15M16 22V9M23 22v-10" className="stroke-card" strokeWidth="3" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+
 function ConnectionPill({ health }: { health: HealthResponse | null }) {
   const connected = health?.database.connected;
   return (
     <div
-      className={`flex h-7 items-center gap-2 rounded-full border px-3 text-xs ${connected ? "border-ok/40" : ""}`}
+      className={`flex h-7 items-center gap-2 rounded-full border px-2.5 text-xs whitespace-nowrap ${connected ? "border-ok/40" : ""}`}
       role="status"
     >
       <span className={`size-1.5 rounded-full ${connected ? "bg-ok" : "bg-muted"}`} aria-hidden />
       <span className={connected ? "font-medium text-ok-ink" : "text-muted"}>
-        {health === null ? "Connecting" : connected ? "Neon PostgreSQL" : "Database unreachable"}
+        {health === null ? "Connecting" : connected ? "Neon" : "Database unreachable"}
+        {connected && <span className="hidden sm:inline"> PostgreSQL</span>}
       </span>
       {connected && (
         <span className="hidden font-mono text-muted sm:inline">
@@ -159,8 +178,8 @@ export default function Workspace() {
   }, []);
 
   return (
-    <div className="flex h-dvh flex-col">
-      <header className="flex h-[52px] shrink-0 items-center gap-3 border-b px-3 sm:px-4">
+    <div className="flex h-dvh flex-col overflow-hidden">
+      <header className="flex h-[52px] shrink-0 items-center gap-2 border-b bg-card px-3 sm:gap-3 sm:px-4">
         <button
           type="button"
           className="button w-8 justify-center px-0 lg:hidden"
@@ -171,22 +190,30 @@ export default function Workspace() {
         >
           <Menu className="size-4" aria-hidden />
         </button>
-        <span className="text-[15px] font-semibold tracking-tight">AskDB</span>
-        <div className="ml-auto flex items-center gap-3">
+        <span className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+          <LogoMark />
+          AskDB
+        </span>
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <ConnectionPill health={health} />
+          <button type="button" className="button w-8 justify-center px-0" onClick={toggleTheme} aria-label="Toggle dark mode">
+            <Moon className="size-4 dark:hidden" aria-hidden />
+            <Sun className="hidden size-4 dark:block" aria-hidden />
+          </button>
           <a
             href={REPOSITORY}
             target="_blank"
             rel="noreferrer"
+            aria-label="GitHub repository"
             className="flex items-center gap-0.5 text-[13px] text-muted hover:text-ink"
           >
-            GitHub
+            <span className="hidden sm:inline">GitHub</span>
             <ArrowUpRight className="size-3.5" aria-hidden />
           </a>
         </div>
       </header>
 
-      <div className="relative flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
         <Sidebar
           open={drawerOpen}
           onClose={() => setDrawerOpen(false)}
@@ -196,15 +223,16 @@ export default function Workspace() {
           active={asked}
         />
 
-        <main className="min-w-0 flex-1 overflow-y-auto">
-          <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 p-4 sm:p-6">
+        {/* `relative` keeps screen-reader-only labels inside this pane instead of stretching the page. */}
+        <main className="relative min-w-0 flex-1 overflow-y-auto">
+          <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-3 p-3 sm:p-5">
             <h1 className="sr-only">AskDB analytics workspace</h1>
             <form
               onSubmit={(event) => {
                 event.preventDefault();
                 void run(input);
               }}
-              className="card flex items-center gap-2 p-1.5 pl-4 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_4px_12px_rgba(15,23,42,0.04)] focus-within:border-ink/40"
+              className="card flex items-center gap-2 p-1.5 pl-4 transition-colors focus-within:border-accent"
             >
               <label htmlFor="question" className="sr-only">
                 Ask a question about the data
@@ -225,7 +253,7 @@ export default function Workspace() {
               <button
                 type="submit"
                 disabled={!input.trim()}
-                className="flex h-9 items-center gap-1.5 rounded-md bg-ink px-3.5 text-[13px] font-medium text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
+                className="flex h-9 items-center gap-1.5 rounded-md bg-ink px-3.5 text-[13px] font-medium text-card transition-opacity hover:opacity-90 disabled:opacity-40"
               >
                 Run
                 <CornerDownLeft className="size-3.5" aria-hidden />
@@ -241,7 +269,7 @@ export default function Workspace() {
                     type="button"
                     onClick={() => void run(item)}
                     title={item}
-                    className="max-w-64 shrink-0 truncate rounded-full border px-2.5 py-1 text-xs hover:bg-hover"
+                    className="max-w-64 shrink-0 truncate rounded-full border bg-card px-2.5 py-0.5 text-xs transition-colors hover:bg-hover"
                   >
                     {item}
                   </button>
@@ -249,7 +277,7 @@ export default function Workspace() {
               </div>
             )}
 
-            <div aria-live="polite" aria-busy={running} className="flex flex-col gap-4">
+            <div aria-live="polite" aria-busy={running} className="flex flex-col gap-3">
               {running ? (
                 <Stages current={stage} />
               ) : (

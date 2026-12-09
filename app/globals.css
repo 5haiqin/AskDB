@@ -1,36 +1,109 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --canvas: #f8fafc;
+  --card: #ffffff;
+  --panel: #f8fafc;
+  --hover: #f1f5f9;
+  --line: #e2e8f0;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --ok: #059669;
+  --ok-ink: #047857;
+  --danger: #dc2626;
+  --accent: #2563eb;
+  --code-string: #b45309;
+  --code-number: #047857;
+  --scroll: #cbd5e1;
+  --series-1: #2563eb;
+  --series-2: #d97706;
+  --series-3: #0d9488;
+  --series-4: #9333ea;
+  --series-5: #db2777;
+  --series-6: #64748b;
+  --bar-muted: #94a3b8;
+  --tip: #0f172a;
+  --tip-ink: #f8fafc;
+  --tip-muted: #a8b3c4;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #09090b;
+  --card: #111114;
+  --panel: #0c0c0f;
+  --hover: #1c1c21;
+  --line: #27272a;
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --ok: #10b981;
+  --ok-ink: #34d399;
+  --danger: #f87171;
+  --accent: #60a5fa;
+  --code-string: #fbbf24;
+  --code-number: #34d399;
+  --scroll: #3f3f46;
+  --series-1: #3b82f6;
+  --series-2: #d97706;
+  --series-3: #0d9488;
+  --series-4: #a855f7;
+  --series-5: #db2777;
+  --series-6: #71717a;
+  --bar-muted: #52525b;
+  --tip: #f4f4f5;
+  --tip-ink: #18181b;
+  --tip-muted: #52525b;
+}
+
 @theme inline {
-  --color-canvas: #ffffff;
-  --color-panel: #f9fafb;
-  --color-hover: #f3f4f6;
-  --color-line: #e5e7eb;
-  --color-ink: #0f172a;
-  --color-muted: #64748b;
-  --color-ok: #059669;
-  --color-ok-ink: #047857;
-  --color-danger: #dc2626;
-  --color-accent: #4f46e5;
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-panel: var(--panel);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-ok: var(--ok);
+  --color-ok-ink: var(--ok-ink);
+  --color-danger: var(--danger);
+  --color-accent: var(--accent);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+@theme {
+  --animate-rise: rise 0.22s ease-out both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+
 @layer base {
+  /* The app shell owns scrolling, so the browser never shows its own scrollbar. */
   html,
   body {
-    background: var(--color-canvas);
-    color: var(--color-ink);
+    height: 100%;
+    overflow: hidden;
+    background: var(--canvas);
+    color: var(--ink);
     font-size: 14px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 
   * {
-    border-color: var(--color-line);
+    border-color: var(--line);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
@@ -41,16 +114,42 @@
   .font-mono {
     font-variant-numeric: tabular-nums;
   }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scroll);
+    border-radius: 999px;
+  }
+
+  /* Browsers without the webkit pseudo-elements. Setting both would override the 6px bar. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll) transparent;
+    }
+  }
 }
 
 @layer components {
   .card {
-    @apply rounded-lg border bg-canvas;
+    @apply rounded-lg border bg-card shadow-xs;
   }
 
   .button {
-    @apply inline-flex h-8 items-center gap-1.5 rounded-md border bg-canvas px-2.5 text-[13px] font-medium
+    @apply inline-flex h-8 items-center gap-1.5 rounded-md border bg-card px-2.5 text-[13px] font-medium
       transition-colors hover:bg-hover disabled:opacity-50;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-md bg-hover;
   }
 }
 

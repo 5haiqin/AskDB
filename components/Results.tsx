@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp, Check, ChevronRight, Copy, Download, Loader2, RotateCcw, Search, ShieldAlert, ShieldCheck } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
+import type { ChartKind } from "@/components/ResultChart";
 import { STARTERS } from "@/lib/demoCache";
 import {
   columnLabel,
@@ -17,10 +18,11 @@ import {
   type Row,
   type Stage,
 } from "@/lib/format";
+import { previewedTable } from "@/lib/preview";
 
 const ResultChart = dynamic(() => import("@/components/ResultChart"), {
   ssr: false,
-  loading: () => <div className="h-[320px] animate-pulse rounded-md bg-panel" />,
+  loading: () => <div className="skeleton h-[300px]" />,
 });
 
 const STAGES: { id: Stage; label: string }[] = [
@@ -33,8 +35,8 @@ const STAGES: { id: Stage; label: string }[] = [
 export function Stages({ current }: { current: Stage | null }) {
   const position = STAGES.findIndex((stage) => stage.id === current);
   return (
-    <div className="flex flex-col gap-4">
-      <ol className="card flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:gap-5">
+    <div className="flex animate-rise flex-col gap-3">
+      <ol className="card flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-5">
         {STAGES.map((stage, index) => {
           const state = index === position ? "active" : index < position ? "done" : "waiting";
           return (
@@ -55,32 +57,45 @@ export function Stages({ current }: { current: Stage | null }) {
           );
         })}
       </ol>
-      <div className="h-24 animate-pulse rounded-lg bg-panel" aria-hidden />
-      <div className="h-[340px] animate-pulse rounded-lg bg-panel" aria-hidden />
+      <div className="card flex flex-col gap-2 p-4" aria-hidden>
+        <div className="skeleton h-5 w-2/3" />
+        <div className="skeleton h-3.5 w-1/2" />
+      </div>
+      <div className="card p-4" aria-hidden>
+        <div className="skeleton h-4 w-40" />
+        <div className="mt-5 flex h-64 items-end gap-3">
+          {[45, 70, 55, 85, 60, 95, 75, 65].map((height, index) => (
+            <div key={index} className="skeleton flex-1" style={{ height: `${height}%` }} />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
 
 function InsightStrip({ response }: { response: OkResponse }) {
-  const { insight, spec, meta } = response;
+  const { insight, spec, meta, rows } = response;
+  // A table preview has no meaningful "highest" value, so it says what it is instead.
+  const preview = previewedTable(response.question);
   return (
-    <section className="card flex flex-col gap-4 p-5 md:flex-row md:items-start md:justify-between">
+    <section className="card flex flex-col gap-3 px-4 py-3 md:flex-row md:items-center md:justify-between">
       <div className="min-w-0">
-        <h2 className="text-xs font-semibold tracking-wider text-muted uppercase">{spec.title}</h2>
-        <p className="mt-1 text-xl font-semibold tracking-tight text-balance">{insight.headline}</p>
-        {spec.note && <p className="mt-1 text-[13px] text-muted">{spec.note}</p>}
+        <p className="text-lg leading-snug font-semibold tracking-tight text-balance">
+          {preview ? `Latest ${rows.length} rows from ${preview}` : insight.headline}
+        </p>
+        {!preview && spec.note && <p className="mt-0.5 text-[13px] text-muted">{spec.note}</p>}
         {meta.source === "snapshot" && (
           <p className="mt-2 inline-block rounded border px-2 py-0.5 text-xs font-medium">
             Snapshot: the database is unreachable, so these are saved rows.
           </p>
         )}
       </div>
-      {insight.metrics.length > 0 && (
-        <dl className="flex shrink-0 flex-wrap gap-x-6 gap-y-3 md:justify-end">
+      {!preview && insight.metrics.length > 0 && (
+        <dl className="flex shrink-0 flex-wrap gap-x-5 gap-y-2 md:justify-end">
           {insight.metrics.map((metric) => (
-            <div key={metric.label}>
-              <dt className="text-xs text-muted">{metric.label}</dt>
-              <dd className="font-mono text-lg font-semibold">{metric.value}</dd>
+            <div key={metric.label} className="md:border-l md:pl-4">
+              <dt className="text-[11px] text-muted">{metric.label}</dt>
+              <dd className="font-mono text-base font-semibold">{metric.value}</dd>
             </div>
           ))}
         </dl>
@@ -104,8 +119,11 @@ function compare(a: Row[string], b: Row[string]) {
   return typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b));
 }
 
-function DataTable({ columns, rows, title }: { columns: Column[]; rows: Row[]; title: string }) {
-  const [sort, setSort] = useState<{ name: string; ascending: boolean } | null>(null);
+type Sort = { name: string; ascending: boolean } | null;
+
+/** Sorting and filtering live here so the header's CSV export matches what the table shows. */
+function useTable(columns: Column[], rows: Row[]) {
+  const [sort, setSort] = useState<Sort>(null);
   const [filter, setFilter] = useState("");
 
   const visible = useMemo(() => {
@@ -120,30 +138,26 @@ function DataTable({ columns, rows, title }: { columns: Column[]; rows: Row[]; t
     return [...matched].sort((a, b) => direction * compare(a[sort.name], b[sort.name]));
   }, [rows, columns, filter, sort]);
 
-  const filename = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "askdb"}.csv`;
+  return { sort, setSort, filter, setFilter, visible };
+}
 
+type TableProps = { columns: Column[]; total: number; table: ReturnType<typeof useTable>; fill: boolean };
+
+function DataTable({ columns, total, table, fill }: TableProps) {
+  const { sort, setSort, filter, setFilter, visible } = table;
   return (
-    <section className="card min-w-0 overflow-hidden" aria-label="Data table">
-      <div className="flex flex-wrap items-center gap-2 border-b p-2">
-        <label className="flex h-8 min-w-40 flex-1 items-center gap-2 rounded-md border px-2.5 focus-within:border-ink/40">
-          <Search className="size-3.5 text-muted" aria-hidden />
-          <span className="sr-only">Filter rows</span>
-          <input
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-            placeholder="Filter rows"
-            className="w-full bg-transparent text-[13px] outline-none placeholder:text-muted"
-          />
-        </label>
-        <span className="font-mono text-xs text-muted">
-          {visible.length} of {rows.length}
-        </span>
-        <button type="button" className="button" onClick={() => download(filename, toCsv(columns, visible))}>
-          <Download className="size-3.5" aria-hidden />
-          Export CSV
-        </button>
-      </div>
-      <div className="max-h-[420px] overflow-auto">
+    <section className={`flex min-h-0 flex-col ${fill ? "max-h-[420px] lg:absolute lg:inset-0 lg:max-h-none" : "max-h-[520px]"}`} aria-label="Data table">
+      <label className="flex h-9 shrink-0 items-center gap-2 border-b px-3">
+        <Search className="size-3.5 text-muted" aria-hidden />
+        <span className="sr-only">Filter rows</span>
+        <input
+          value={filter}
+          onChange={(event) => setFilter(event.target.value)}
+          placeholder="Filter rows"
+          className="w-full bg-transparent text-[13px] outline-none placeholder:text-muted"
+        />
+      </label>
+      <div className="min-h-0 flex-1 overflow-auto">
         <table className="w-full border-collapse text-[13px]">
           <thead className="sticky top-0 bg-panel">
             <tr>
@@ -173,7 +187,7 @@ function DataTable({ columns, rows, title }: { columns: Column[]; rows: Row[]; t
           </thead>
           <tbody>
             {visible.map((row, index) => (
-              <tr key={index} className="border-b last:border-b-0 hover:bg-hover">
+              <tr key={index} className="border-b transition-colors last:border-b-0 hover:bg-hover">
                 {columns.map((column) => (
                   <td
                     key={column.name}
@@ -188,7 +202,7 @@ function DataTable({ columns, rows, title }: { columns: Column[]; rows: Row[]; t
         </table>
         {visible.length === 0 && (
           <p className="p-6 text-center text-[13px] text-muted">
-            {rows.length === 0 ? "The query ran and returned no rows." : "No rows match the filter."}
+            {total === 0 ? "The query ran and returned no rows." : "No rows match the filter."}
           </p>
         )}
       </div>
@@ -231,18 +245,23 @@ function layoutSql(sql: string) {
 function HighlightedSql({ sql }: { sql: string }) {
   const parts = sql.split(/('(?:[^']|'')*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]+\b)/);
   return parts.map((part, index) => {
-    if (part.startsWith("'")) return <span key={index} className="text-[#b45309]">{part}</span>;
-    if (/^\d/.test(part)) return <span key={index} className="text-[#047857]">{part}</span>;
+    if (part.startsWith("'")) return <span key={index} className="text-[var(--code-string)]">{part}</span>;
+    if (/^\d/.test(part)) return <span key={index} className="text-[var(--code-number)]">{part}</span>;
     if (KEYWORDS.has(part.toLowerCase())) return <span key={index} className="font-semibold text-accent">{part}</span>;
     return part;
   });
 }
 
 function SqlInspector({ response }: { response: OkResponse }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const { meta, spec } = response;
   const sql = layoutSql(response.sql);
+  const origin = meta.modelUsed
+    ? `${meta.modelUsed}${meta.cached ? " (cached)" : ""}`
+    : meta.cached
+      ? "verified starter"
+      : "typed SQL";
 
   const copy = async () => {
     await navigator.clipboard.writeText(sql);
@@ -252,37 +271,37 @@ function SqlInspector({ response }: { response: OkResponse }) {
 
   return (
     <section className="card overflow-hidden" aria-label="SQL inspector">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
+      <div className="flex items-center gap-2 py-1.5 pr-1.5 pl-3 sm:gap-3">
         <button
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          className="flex items-center gap-1.5 text-[13px] font-semibold"
+          className="flex shrink-0 items-center gap-1.5 text-[13px] font-semibold"
         >
           <ChevronRight className={`size-3.5 transition-transform ${open ? "rotate-90" : ""}`} aria-hidden />
-          SQL
+          SQL<span className="hidden sm:inline"> Inspector</span>
         </button>
         {meta.readOnlyVerified && (
-          <span className="flex items-center gap-1 rounded-full border border-ok/40 px-2 py-0.5 text-xs font-medium text-ok-ink">
+          <span className="flex shrink-0 items-center gap-1 rounded-full border border-ok/40 bg-ok/10 px-2 py-0.5 text-xs font-medium text-ok-ink">
             <ShieldCheck className="size-3" aria-hidden />
             Read-Only Verified
           </span>
         )}
-        <dl className="flex flex-wrap gap-x-4 font-mono text-xs text-muted">
-          <div><dt className="sr-only">Latency</dt><dd>{meta.latencyMs} ms</dd></div>
-          <div><dt className="sr-only">Self-correction retries</dt><dd>{meta.retries} {meta.retries === 1 ? "retry" : "retries"}</dd></div>
-          <div><dt className="sr-only">Rows returned</dt><dd>{meta.rowCount} {meta.rowCount === 1 ? "row" : "rows"}</dd></div>
-          <div><dt className="sr-only">SQL source</dt><dd>{meta.modelUsed ?? (meta.cached ? "verified starter" : "typed SQL")}{meta.cached && meta.modelUsed === null ? "" : meta.cached ? " (cached)" : ""}</dd></div>
-        </dl>
-        <button type="button" className="button ml-auto" onClick={copy}>
+        <span className="shrink-0 rounded-full border px-2 py-0.5 font-mono text-xs text-muted" title="Latency">
+          {meta.latencyMs} ms
+        </span>
+        <span className="hidden min-w-0 truncate font-mono text-xs text-muted md:block">
+          {meta.rowCount} {meta.rowCount === 1 ? "row" : "rows"} · {meta.retries} {meta.retries === 1 ? "retry" : "retries"} · {origin}
+        </span>
+        <button type="button" className="button ml-auto shrink-0" onClick={copy} aria-label="Copy SQL">
           {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
-          {copied ? "Copied" : "Copy"}
+          <span className="hidden sm:inline">{copied ? "Copied" : "Copy"}</span>
         </button>
       </div>
       {open && (
-        <div className="border-t bg-panel">
+        <div className="animate-rise border-t bg-panel">
           <p className="px-4 pt-3 text-[13px] text-muted">{spec.explanation}</p>
-          <pre className="overflow-x-auto px-4 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
+          <pre className="max-h-72 overflow-auto px-4 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
             <code>
               <HighlightedSql sql={sql} />
             </code>
@@ -293,46 +312,92 @@ function SqlInspector({ response }: { response: OkResponse }) {
   );
 }
 
+type SegmentedProps<T extends string> = { label: string; options: readonly T[]; value: T; onChange: (value: T) => void };
+
+function Segmented<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
+  return (
+    <div className="flex rounded-md border bg-panel p-0.5" role="group" aria-label={label}>
+      {options.map((option) => (
+        <button
+          key={option}
+          type="button"
+          onClick={() => onChange(option)}
+          aria-pressed={value === option}
+          className={`rounded px-2.5 py-0.5 text-xs font-medium capitalize transition-colors ${
+            value === option ? "bg-card text-ink shadow-xs ring-1 ring-line dark:bg-hover" : "text-muted hover:text-ink"
+          }`}
+        >
+          {option}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const VIEWS = ["Chart", "Table", "Split"] as const;
+const KINDS = ["bar", "line", "area"] as const;
 
 function Answer({ response }: { response: OkResponse }) {
-  const [view, setView] = useState<(typeof VIEWS)[number]>("Split");
   const { spec, columns, rows } = response;
   const chart = useMemo(() => resolveChart(spec, columns, rows), [spec, columns, rows]);
+  const [view, setView] = useState<(typeof VIEWS)[number]>("Split");
+  const [kind, setKind] = useState<ChartKind>(chart.type === "table" ? "bar" : chart.type);
+  const table = useTable(columns, rows);
+
   const drawable = chart.type !== "table";
   const showChart = drawable && view !== "Table";
   const showTable = !drawable || view !== "Chart";
+  const split = showChart && showTable;
+  const preview = previewedTable(response.question);
+  const title = preview ? `${preview} preview` : spec.title;
+  const filename = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "askdb"}.csv`;
+  const count = table.visible.length === rows.length ? `${rows.length}` : `${table.visible.length} of ${rows.length}`;
 
   return (
-    <>
+    <div className="flex animate-rise flex-col gap-3">
       <InsightStrip response={response} />
-      {drawable && (
-        <div className="flex justify-end">
-          <div className="flex rounded-md border p-0.5" role="group" aria-label="Result view">
-            {VIEWS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => setView(option)}
-                aria-pressed={view === option}
-                className={`rounded px-3 py-1 text-xs font-medium ${view === option ? "bg-hover text-ink" : "text-muted hover:text-ink"}`}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      <div className={`grid gap-4 ${showChart && showTable ? "2xl:grid-cols-[3fr_2fr]" : ""}`}>
-        {showChart && (
-          <section className="card min-w-0 p-4" aria-label={`Chart: ${spec.title}`}>
-            <ResultChart chart={chart} columns={columns} />
-          </section>
-        )}
-        {showTable && <DataTable columns={columns} rows={rows} title={spec.title} />}
-      </div>
       <SqlInspector response={response} />
-    </>
+      <section className="card overflow-hidden" aria-label="Results">
+        <header className="flex flex-wrap items-center gap-2 border-b py-1.5 pr-1.5 pl-3">
+          <h2 className="text-[13px] font-semibold">{title}</h2>
+          <span className="rounded-full bg-hover px-2 py-0.5 font-mono text-[11px] text-muted">
+            {count} {rows.length === 1 ? "row" : "rows"}
+          </span>
+          <div className="ml-auto flex items-center gap-2">
+            {drawable && <Segmented label="Result view" options={VIEWS} value={view} onChange={setView} />}
+            <button type="button" className="button" onClick={() => download(filename, toCsv(columns, table.visible))}>
+              <Download className="size-3.5" aria-hidden />
+              <span className="hidden sm:inline">Export </span>CSV
+            </button>
+          </div>
+        </header>
+        <div className={split ? "grid lg:grid-cols-12" : ""}>
+          {showChart && (
+            <div className={`min-w-0 ${split ? "border-b lg:col-span-7 lg:border-r lg:border-b-0" : ""}`}>
+              <div className="flex h-9 items-center justify-between gap-2 border-b px-3">
+                <span className="truncate text-xs text-muted">
+                  {columnLabel(chart.y.name)} by {columnLabel(chart.x.name).toLowerCase()}
+                </span>
+                <Segmented
+                  label="Chart type"
+                  options={chart.type === "pie" ? (["pie", ...KINDS] as const) : KINDS}
+                  value={kind}
+                  onChange={setKind}
+                />
+              </div>
+              <div className="max-h-[420px] overflow-y-auto px-3 py-2" role="img" aria-label={`${kind} chart: ${title}`}>
+                <ResultChart chart={chart} columns={columns} kind={kind} />
+              </div>
+            </div>
+          )}
+          {showTable && (
+            <div className={`min-w-0 ${split ? "relative lg:col-span-5" : ""}`}>
+              <DataTable columns={columns} total={rows.length} table={table} fill={split} />
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -357,7 +422,7 @@ function BlockCard({ response }: { response: BlockedResponse }) {
   const byDatabase = ["database_permission", "read_only_transaction"].includes(response.ruleTriggered);
   const term = "text-xs font-semibold tracking-wider text-muted uppercase";
   return (
-    <section className="card overflow-hidden border-danger/40 border-l-4 border-l-danger" role="alert">
+    <section className="card animate-rise overflow-hidden border-danger/40 border-l-4 border-l-danger" role="alert">
       <header className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
         <ShieldAlert className="size-4 text-danger" aria-hidden />
         <h2 className="font-semibold text-danger">Query blocked by security guardrail</h2>
@@ -395,7 +460,7 @@ function BlockCard({ response }: { response: BlockedResponse }) {
 function Notice({ response, onRun, onRetry }: { response: MessageResponse; onRun: (q: string) => void; onRetry: () => void }) {
   const titles = { unanswerable: "Not in this dataset", rate_limited: "Rate limit reached", error: "That did not work" };
   return (
-    <section className="card p-5">
+    <section className="card animate-rise p-5">
       <h2 className="font-semibold">{titles[response.status]}</h2>
       <p className="mt-1 text-[13px] text-muted">{response.message}</p>
       <div className="mt-4 flex flex-wrap gap-2">
